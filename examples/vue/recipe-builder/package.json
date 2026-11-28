@@ -11,8 +11,8 @@
     "type-check": "vue-tsc --build"
   },
   "dependencies": {
-    "texivia-fetch": "file:../../../packages/texivia-fetch",
-    "texivia-router": "file:../../../packages/texivia-router",
+    "texivia-fetch": "^1.1.0",
+    "texivia-router": "^1.1.1",
     "vue": "^3.5.29"
   },
   "devDependencies": {

@@ -3,9 +3,7 @@
 A recipe site built with the Texivia packages: `texivia-router` for the pages, `texivia-fetch` for the API. Vue 3 with `<script setup>`, no router or store library.
 
 ```bash
-# from the repository root: the apps depend on the built packages
-npm ci && npm run build -w packages
-
+# the commands start in the repository root; the app uses the packages from npm
 node examples/recipe-api/reference-server.mjs     # the backend, http://localhost:8080
 cd examples/vue/recipe-builder
 npm ci && npm run dev                              # the Vite dev server proxies /api to port 8080

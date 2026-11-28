@@ -10,8 +10,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
   },
   "dependencies": {
-    "texivia-fetch": "file:../../../../packages/texivia-fetch",
-    "texivia-router": "file:../../../../packages/texivia-router"
+    "texivia-fetch": "^1.1.0",
+    "texivia-router": "^1.1.1"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.0.0",

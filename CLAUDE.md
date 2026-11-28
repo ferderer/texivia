@@ -12,7 +12,7 @@ npm workspaces monorepo (root package `texivia-ecosystem`, private):
 - `packages/texivia-store` – global reactive store → depends on reactive
 - `packages/texivia-fetch` – typed fetch wrapper `apiFetch<T>`
 - `examples/vanilla-demo` – workspace member, uses router + component + fetch
-- `examples/svelte/*`, `examples/vue/*` – standalone apps (own lockfile), depend on `file:…` paths to the built packages (router; the Recipe Builders also `texivia-fetch`)
+- `examples/svelte/*`, `examples/vue/*` – standalone apps (own lockfile). The `micro` apps depend on `file:…/packages/texivia-router`; the Recipe Builders use the published packages from npm (`texivia-router`, `texivia-fetch`), so they do not test workspace code
 - `examples/recipe-api` – backend contract (`API.md`), `seed.json`, dependency-free `reference-server.mjs` and `contract-test.mjs` for the two Recipe Builder apps; CI runs the contract test against the reference server
 - `docs/` – the README comparison image. The documentation page lives on the website (https://ferderer.de/projects/texivia, also `homepage` in the router package.json), not in this repo.
 
@@ -32,7 +32,7 @@ npm run dev                                   # vanilla-demo dev server
 npx changeset                                 # describe a change for the next release
 ```
 
-Framework examples: build the packages first, then `cd examples/<fw>/<app> && npm ci && npm run build`; `examples/svelte/micro` also has `npm test` (runs against the router source).
+Framework examples: `cd examples/<fw>/<app> && npm ci && npm run build` (for the `micro` apps build the router first); `examples/svelte/micro` also has `npm test` (runs against the router source).
 
 - Build before testing: component and store tests import `texivia-reactive` from its `dist/` (types too).
 - `texivia-reactive` must stay first in the root `workspaces` array – npm runs workspace scripts in that order, not by dependency.

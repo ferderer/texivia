@@ -155,7 +155,7 @@ All packages ship ES modules (`import`) and CommonJS (`require`), each with matc
 - [`examples/vue`](./examples/vue) — Vue 3: `micro` and the `recipe-builder` sample app
 - [`examples/recipe-api`](./examples/recipe-api) — the backend contract of the two Recipe Builder apps (`texivia-router` + `texivia-fetch`), a reference server and a contract test
 
-The Svelte and Vue examples are standalone projects: build the packages first (`npm run build -w packages`), then run `npm ci && npm run dev` in the example folder. The Recipe Builders also need a backend, see [`examples/recipe-api`](./examples/recipe-api).
+The Svelte and Vue examples are standalone projects: run `npm ci && npm run dev` in the example folder. The Recipe Builders use the packages from npm and need a backend, see [`examples/recipe-api`](./examples/recipe-api). The `micro` examples use the router from this repository, so build it first (`npm run build -w packages/texivia-router`).
 
 ## Architecture decisions
 
