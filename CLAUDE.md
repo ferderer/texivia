@@ -12,8 +12,7 @@ npm workspaces monorepo (root package `texivia-ecosystem`, private):
 - `packages/texivia-store` – global reactive store → depends on reactive
 - `packages/texivia-fetch` – typed fetch wrapper `apiFetch<T>`
 - `examples/vanilla-demo` – workspace member, uses router + component + fetch
-- `examples/svelte/*`, `examples/vue/*` – standalone apps (own lockfile), depend on `file:…/packages/texivia-router`
-- `benchmarks/router-benchmark` – matching-strategy benchmark (Node)
+- `examples/svelte/*`, `examples/vue/*` – standalone apps (own lockfile), depend on `file:…` paths to the built packages (router; the Recipe Builders also `texivia-fetch`)
 - `examples/recipe-api` – backend contract (`API.md`), `seed.json`, dependency-free `reference-server.mjs` and `contract-test.mjs` for the two Recipe Builder apps; CI runs the contract test against the reference server
 - `docs/` – the README comparison image. The documentation page lives on the website (https://ferderer.de/projects/texivia, also `homepage` in the router package.json), not in this repo.
 
@@ -33,13 +32,13 @@ npm run dev                                   # vanilla-demo dev server
 npx changeset                                 # describe a change for the next release
 ```
 
-Framework examples: build the router first, then `cd examples/<fw>/<app> && npm ci && npm run build`; `examples/svelte/micro` also has `npm test` (runs against the router source).
+Framework examples: build the packages first, then `cd examples/<fw>/<app> && npm ci && npm run build`; `examples/svelte/micro` also has `npm test` (runs against the router source).
 
 - Build before testing: component and store tests import `texivia-reactive` from its `dist/` (types too).
 - `texivia-reactive` must stay first in the root `workspaces` array – npm runs workspace scripts in that order, not by dependency.
 - Internal dependencies use semver ranges (`"texivia-reactive": "^1.0.0"`), never `workspace:*` (npm does not support it and would publish ranges literally).
 
-All suites pass (2026-11-09).
+All suites pass (2026-11-28).
 
 ## Release
 
@@ -55,7 +54,7 @@ Changesets + npm trusted publishing (`.github/workflows/release.yml`). Merging t
 - The wildcard `*` is always matched last, whatever its position in the config. The constructor throws on malformed paths, `//` and duplicate parameter names. `MAX_REDIRECTS = 10` (throws `Texivia: redirect limit exceeded`). Trailing slashes are not normalized.
 - Redirects resolve via `new URL(redirect, window.location.origin)`. `_currentUrl` is updated after every successful navigation; on an aborted popstate navigation, the URL is restored to it.
 - Link interception ignores modifier keys, non-left clicks, a target other than empty/`_self`, `download`, `no-router`, `rel="external"`, cross-origin and hash-only links.
-- `start()` dispatches the event for the current URL during the call (when no handler is async). Register the `texivia` listener **before** calling `router.start()`, in docs and examples alike.
+- `start()` handles the current URL one microtask later (`await null`), so a listener added right after the call still gets the first event; it skips that initial navigation if the router was stopped or another navigation was dispatched meanwhile (`_dispatched`). Docs and examples add the listener first.
 - Layouts come from framework composition (Svelte: `<Layout>{#snippet body()}…{/snippet}</Layout>`), not from the router.
 - The app creates the router singleton in its own module (e.g. `src/router.ts`).
 
@@ -66,7 +65,7 @@ Changesets + npm trusted publishing (`.github/workflows/release.yml`). Merging t
 - texivia-component delegates events on `document` in the capture phase (`.stop` stops all later listeners; focus/blur work). Every directive becomes its own attribute `data-eid-<n>` (unique names, so directives on one element never collide and no tag parsing is needed to merge them); each handler is registered for one event type, and a listener runs all handlers for that type on the nearest element that has any, in template order (`@bind` before a later `@change`). `@bind` writes back on `input` (text, textarea) or `change` (checkbox, radio, select) and HTML-escapes the injected value; values the template interpolates itself are not escaped.
 - A re-render replaces the whole container (`innerHTML`). `@bind` write-backs therefore set state without re-rendering (focus and cursor stay); other parts of the template show the bound value only after the next render caused by another state change. Do not render live previews of bound fields.
 - `batch()` (texivia-reactive) collects the notify function of every reactive object changed inside it and calls each once; the second parameter is ignored.
-- Fetch: `apiFetch<T>` returns `{ payload, error }`; `ApiError` is the tuple `[timestamp, status, code, data, fields?]`; the body is read as text: empty → `payload: null` (204), 2xx non-JSON → `E_INVALID_JSON`, non-2xx → the server's ApiError tuple if the body is one, else `E_HTTP_ERROR`, always with the HTTP status; error bodies are normalised by `parseApiError` (tuple, Guard4j object with code = `error.name`, plain `{ error, data }`; `options.parseError` replaces it), field errors are `{ code, path, value }`; an aborted request is `E_ABORTED` with status 0, distinct from `E_NETWORK_ERROR` (detected by `err.name === 'AbortError'`, no `instanceof` – DOMException may come from another realm); JSON, `credentials: 'include'`.
+- Fetch: `apiFetch<T>` returns `{ payload, error }`; `ApiError` is the tuple `[timestamp, status, code, data, fields?]`; the body is read as text: empty → `payload: null` (204), 2xx non-JSON → `E_INVALID_JSON`, non-2xx → the error body normalised by `parseApiError` (tuple, Guard4j object with code = `error.name`, plain `{ error, data }`; `options.parseError` replaces it), else `E_HTTP_ERROR`, always with the HTTP status; field errors are `{ code, path, value }`; an aborted request is `E_ABORTED` with status 0, distinct from `E_NETWORK_ERROR` (detected by `err.name === 'AbortError'`, no `instanceof` – DOMException may come from another realm); JSON, `credentials: 'include'`.
 - Svelte examples: plain Svelte 5 without SvelteKit, runes only (`$props`, `$state`, `$derived` with a direct expression, `$effect`); rune stores in `.svelte.ts`; one component per file; navigate with native `<a>` links or `router.navigate()`, never `window.location.href`.
 - Tests: Vitest with jsdom, one test file per router function; same-origin URLs for `pushState`; never spread `window.location` in mocks.
 - Feature filter: add only what cannot easily be done with CSS/HTML/vanilla, is not rarely needed, and has no good small library.

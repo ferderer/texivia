@@ -19,7 +19,7 @@ npm install texivia-router
 
 |         | TanStack | Vue Router | navigo | wouter | **Texivia** |
 |---------|--------:|-----------:|-------:|-------:|------------:|
-| LOC     |  11,561 |  2,503 | 1,007 | 420 | **168** |
+| LOC     |  11,561 |  2,503 | 1,007 | 420 | **173** |
 | Gzipped | 31.6 kB | 3.5 kB | 2.9 kB | 2.5 kB | **1.4 kB** |
 | Files   |      58 |     32 | 8 | 20 | **1** |
 | Deps    |       7 | 17 | 0 | 3 | **0** |
@@ -47,7 +47,7 @@ document.addEventListener('texivia', (e) => {
   // render your app — view is whatever you put in the config
 });
 
-router.start(); // after the listener: the first event is dispatched right away
+router.start();
 ```
 
 That's it. No providers, no wrappers, no context.
@@ -340,7 +340,7 @@ Throws on malformed paths, double slashes and duplicate parameter names.
 
 ### `router.start(): Promise<void>`
 
-Starts the router. Attaches the `popstate` and `click` listeners and navigates to the current URL (without adding a history entry). The event for the current URL is dispatched during this call, so **add the `texivia` listener before calling `start()`**; otherwise the first page is never rendered.
+Starts the router. Attaches the `popstate` and `click` listeners and navigates to the current URL (without adding a history entry). The current URL is handled one microtask later, so a `texivia` listener added right after `start()` (in the same synchronous block) still receives the first event; one added after an `await` does not. If another navigation is dispatched before that, it wins and the initial one is skipped.
 
 ### `router.stop(): void`
 

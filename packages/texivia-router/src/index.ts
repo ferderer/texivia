@@ -62,6 +62,7 @@ class Router<T = unknown> {
   private _boundPopState: ((event: PopStateEvent) => void) | null = null;
   private _boundClick: ((event: MouseEvent) => void) | null = null;
   private _currentUrl = window.location.href;
+  private _dispatched = 0;
 
   /**
    * Creates a new router instance with the provided route configuration.
@@ -126,9 +127,11 @@ class Router<T = unknown> {
 
   /**
    * Starts the router by attaching event listeners and handling the current URL.
+   * The current URL is handled one microtask later, so a `texivia` listener added
+   * right after this call still receives its event.
    */
   async start(): Promise<void> {
-    this._boundPopState = this._handlePopState.bind(this);
+    const popState = this._boundPopState = this._handlePopState.bind(this);
     window.addEventListener('popstate', this._boundPopState);
 
     this._boundClick = this._onclick.bind(this);
@@ -136,7 +139,12 @@ class Router<T = unknown> {
 
     const url = new URL(window.location.href);
     window.history.replaceState({ path: url.pathname }, '', url);
-    await this._navigate(url, false);
+
+    const dispatched = this._dispatched;
+    await null;
+    // skip if stopped (or restarted) meanwhile, or if another navigation has already been dispatched
+    if (this._boundPopState === popState && this._dispatched === dispatched)
+      await this._navigate(url, false);
   }
 
   /**
@@ -223,6 +231,7 @@ class Router<T = unknown> {
     if (pushState)
       window.history.pushState({ path: url.pathname }, '', url);
 
+    this._dispatched++;
     document.dispatchEvent(new CustomEvent(Router.EVENT_NAME, { detail: event, bubbles: true }));
     return event;
   }
